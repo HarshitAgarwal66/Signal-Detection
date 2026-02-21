@@ -1,0 +1,28 @@
+<launch>
+  <!-- Arguments -->
+  <arg name="model" default="$(env TURTLEBOT3_MODEL)" doc="model type [burger, waffle, waffle_pi]"/>
+  <arg name="map_file" default="$(find turtlebot3_navigation)/maps/map.yaml"/>
+  <arg name="open_rviz" default="true"/>
+  <arg name="move_forward_only" default="false"/>
+
+  <!-- Turtlebot3 -->
+  <include file="$(find turtlebot3_gazebo)/launch/turtlebot3_world.launch">
+    <arg name="model" value="$(arg model)" />
+  </include>
+
+  <!-- move_base -->
+  <node pkg="move_base" type="move_base" name="move_base" 
+  respawn="false" output="screen">
+  <rosparam file="$(find signal_detection)/params/common_params.yaml)" command="load" ns="global_costmap" />
+  <rosparam file="$(find signal_detection)/params/common_params.yaml)" command="load" ns="local_costmap" />
+  <rosparam file="$(find signal_detection)/params/global_params.yaml)" command="load" />
+  <rosparam file="$(find signal_detection)/params/local_params.yaml)" command="load" />
+  <rosparam file="$(find signal_detection)/params/local_planner.yaml)" command="load" />
+  </node>
+
+  <!-- rviz -->
+  <group if="$(arg open_rviz)"> 
+    <node pkg="rviz" type="rviz" name="rviz" required="true"
+          args="-d $(find turtlebot3_navigation)/rviz/turtlebot3_navigation.rviz"/>
+  </group>
+</launch>
